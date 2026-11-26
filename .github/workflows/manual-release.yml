@@ -1,0 +1,84 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Read extension version
+        id: metadata
+        shell: bash
+        run: |
+          version="$(jq -er '.["version-name"] | strings | select(length > 0)' metadata.json)"
+          
+          if [[ ! "$version" =~ ^[-A-Za-z0-9._+]+$ ]]; 
+            then
+              echo "Invalid version-name in metadata.json: $version" >&2
+              exit 1
+          fi
+          
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build extension package
+        run: bash build.sh
+
+      - name: Create release notes
+        id: notes
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
+        shell: bash
+        run: |
+          changelog_section="$RUNNER_TEMP/changelog-section.md"
+          
+          awk -v version="$VERSION" '
+            $0 == "# " version { found = 1; in_section = 1; next }
+            /^# / && in_section { exit }
+            in_section { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > "$changelog_section"
+
+          if ! grep -q '[^[:space:]]' "$changelog_section";
+            then
+              echo "No changelog entries found for version $VERSION" >&2
+              exit 1
+          fi
+
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          {
+            printf '## Changelog\n'
+            cat "$changelog_section"
+            printf '\n## Installation\n\n```shell\n'
+            printf 'gnome-extensions install autoddc-brightness-%s.zip\n' "$VERSION"
+            printf '```\n'
+          } > "$notes_file"
+          
+          echo "file=$notes_file" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.metadata.outputs.version }}
+          NOTES_FILE: ${{ steps.notes.outputs.file }}
+        shell: bash
+        run: |
+          asset="build/autoddc-brightness-${VERSION}.zip"
+          
+          if [[ ! -f "$asset" ]]; 
+            then
+              echo "Build artifact not found: $asset" >&2
+              exit 1
+          fi
+
+          gh release create "v${VERSION}" "$asset" \
+            --title "${VERSION}" \
+            --notes-file "$NOTES_FILE" \
+            --target "$GITHUB_SHA"

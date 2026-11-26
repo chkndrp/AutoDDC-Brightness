@@ -103,7 +103,8 @@ fi
 
 log "Creating ZIP package: $package_file"
 zip -r "$package_file" . -x \
-    "*.zip" ".git" "./.git/*" "node_modules" "./node_modules/*" "build/" "./build/*" 1>/dev/null
+    ".*" "*.zip" "CHANGELOG.md" "*eslint*" "build.sh" \
+    "node_modules/" "build/" 1>/dev/null
 
 if [ "$test_mode" = true ];
     then

@@ -12,6 +12,18 @@ A simple gnome extension to automatically adjust external monitor brightness via
 - `ddcutil` installed, [and configured!](https://lexruee.ch/setting-i2c-permissions-for-non-root-users.html)
 
 # Building
-I have included the `build.sh` script for easier testing
+I have included the `build.sh` script to compile the schema and create a ZIP
+package at `build/`:
 
-However, this script counts that you are using `Wayland`, and `mutter-devkit` is installed
+```shell
+bash ./build.sh
+```
+```shell
+# usage: build.sh [-h,--help] [-t,--test]
+#
+# Build the extension package. Use --test to install it and launch a
+# GNOME Shell Wayland test session.
+```
+
+It also supports testing the extension with `-t`/`--test`, however it counts on
+you using `Wayland`, and that `mutter-devkit` is installed

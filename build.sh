@@ -15,8 +15,12 @@
 
 set -euo pipefail
 
+script_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+extension_dir="$script_dir/extension"
+build_dir="$script_dir/build"
+
 test_mode=false
-required_commands="glib-compile-schemas zip sed mkdir rm"
+required_commands="glib-compile-schemas zip sed mkdir rm cp mktemp mv"
 
 log() {
     message="$1"
@@ -73,38 +77,47 @@ if [ -n "$missing_commands" ];
     then log "Required command(s) missing:$missing_commands" 1
 fi
 
-if [ ! -d "schemas" ];
-    then log 'No "schemas" directory found, did you clone correctly?' 1
+if [ ! -d "$extension_dir/schemas" ];
+    then log 'No "extension/schemas" directory found, did you clone correctly?' 1
 fi
 
-if [ ! -f "metadata.json" ];
-    then log "No metadata.json file found." 1
+if [ ! -f "$extension_dir/metadata.json" ];
+    then log "No extension/metadata.json file found." 1
 fi
 
-version_name=$(sed -n 's/^[[:space:]]*"version-name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' metadata.json)
+for document in LICENSE CHANGELOG.md README.md;
+    do
+        if [ ! -f "$script_dir/$document" ];
+            then log "Missing required document: $document" 1
+        fi
+done
+
+version_name=$(sed -n 's/^[[:space:]]*"version-name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$extension_dir/metadata.json")
 if [ -z "$version_name" ] || [[ ! "$version_name" =~ ^[-A-Za-z0-9._+]+$ ]];
-    then log 'Could not read a valid "version-name" from metadata.json.' 1
+    then log 'Could not read a valid "version-name" from extension/metadata.json.' 1
 fi
 
-log "Compiling schema ..."
-glib-compile-schemas schemas/
-
-build_dir="build"
-if [ ! -d "$build_dir" ];
-    then mkdir -p "$build_dir"
-fi
+mkdir -p "$build_dir"
 
 package_file="$build_dir/autoddc-brightness-$version_name.zip"
-if [ -f "$package_file" ];
-    then
-        log "Removing old package: $package_file"
-        rm -f "$package_file"
-fi
+staging_dir=$(mktemp -d "$build_dir/.autoddc-brightness.XXXXXX")
+archive_tmp="$staging_dir/package.zip"
+
+trap 'rm -rf -- "$staging_dir"' EXIT
+
+log "Staging extension package ..."
+cp -a "$extension_dir/." "$staging_dir/"
+cp "$script_dir/LICENSE" "$script_dir/CHANGELOG.md" "$script_dir/README.md" "$staging_dir/"
+
+log "Compiling schema ..."
+glib-compile-schemas "$staging_dir/schemas/"
 
 log "Creating ZIP package: $package_file"
-zip -r "$package_file" . -x \
-    ".*" "*.zip" "CHANGELOG.md" "*eslint*" "build.sh" \
-    "node_modules/" "build/" 1>/dev/null
+(
+    cd "$staging_dir"
+    zip -r "$archive_tmp" . 1>/dev/null
+)
+mv -f "$archive_tmp" "$package_file"
 
 if [ "$test_mode" = true ];
     then

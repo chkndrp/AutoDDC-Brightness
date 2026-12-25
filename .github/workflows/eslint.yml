@@ -4,14 +4,14 @@ on:
   push:
     paths:
       - '**/*.js'
-      - 'eslint.config.js'
+      - 'extension/eslint.config.js'
       - 'extension/package.json'
       - 'extension/package-lock.json'
       - '.github/workflows/eslint.yml'
   pull_request:
     paths:
       - '**/*.js'
-      - 'eslint.config.js'
+      - 'extension/eslint.config.js'
       - 'extension/package.json'
       - 'extension/package-lock.json'
       - '.github/workflows/eslint.yml'
@@ -41,7 +41,7 @@ jobs:
       - name: Install ESLint dependencies
         run: |
           npm ci --prefix extension
-          ln -s "$GITHUB_WORKSPACE/extension/node_modules" "$GITHUB_WORKSPACE/node_modules"
 
       - name: Run ESLint
-        run: ./extension/node_modules/.bin/eslint eslint.config.js extension
+        working-directory: extension
+        run: ./node_modules/.bin/eslint .

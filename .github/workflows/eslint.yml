@@ -1,0 +1,47 @@
+name: ESLint
+
+on:
+  push:
+    paths:
+      - '**/*.js'
+      - 'eslint.config.js'
+      - 'extension/package.json'
+      - 'extension/package-lock.json'
+      - '.github/workflows/eslint.yml'
+  pull_request:
+    paths:
+      - '**/*.js'
+      - 'eslint.config.js'
+      - 'extension/package.json'
+      - 'extension/package-lock.json'
+      - '.github/workflows/eslint.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eslint-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eslint:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install ESLint dependencies
+        run: |
+          npm ci --prefix extension
+          ln -s "$GITHUB_WORKSPACE/extension/node_modules" "$GITHUB_WORKSPACE/node_modules"
+
+      - name: Run ESLint
+        run: ./extension/node_modules/.bin/eslint eslint.config.js extension

@@ -26,49 +26,49 @@ import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js'
 const QuickSettingsMenu = Main.panel.statusArea.quickSettings;
 
 const AutoDDCToggle = GObject.registerClass(
-class AutoDDCToggle extends QuickSettings.QuickToggle {
-    _init(extension) {
-        super._init({
-            title: _('Auto DDC/CI'),
-            iconName: 'display-brightness-symbolic',
-            toggleMode: true,
-        });
+    class AutoDDCToggle extends QuickSettings.QuickToggle {
+        _init(extension) {
+            super._init({
+                title: _('Auto DDC/CI'),
+                iconName: 'display-brightness-symbolic',
+                toggleMode: true,
+            });
 
-        this._settings = extension._settings;
-        this.checked = this._settings.get_boolean('extension-enabled');
+            this._settings = extension._settings;
+            this.checked = this._settings.get_boolean('extension-enabled');
 
-        this.connect('clicked', () => {
-            this._settings.set_boolean('extension-enabled', this.checked);
-        });
+            this.connect('clicked', () => {
+                this._settings.set_boolean('extension-enabled', this.checked);
+            });
 
-        this._settings.connectObject(
-            'changed::extension-enabled',
-            () => {
-                this.checked = this._settings.get_boolean('extension-enabled');
-            },
-            this
-        );
-    }
-}
+            this._settings.connectObject(
+                'changed::extension-enabled',
+                () => {
+                    this.checked = this._settings.get_boolean('extension-enabled');
+                },
+                this,
+            );
+        }
+    },
 );
 
 const AutoDDC = GObject.registerClass(
-class AutoDDC extends QuickSettings.SystemIndicator {
-    _init(extension) {
-        super._init();
+    class AutoDDC extends QuickSettings.SystemIndicator {
+        _init(extension) {
+            super._init();
 
-        this._autoDDCToggle = new AutoDDCToggle(extension);
-        this.quickSettingsItems.push(this._autoDDCToggle);
+            this._autoDDCToggle = new AutoDDCToggle(extension);
+            this.quickSettingsItems.push(this._autoDDCToggle);
 
-        if (QuickSettingsMenu)
-            QuickSettingsMenu.addExternalIndicator(this);
-    }
+            if (QuickSettingsMenu)
+                QuickSettingsMenu.addExternalIndicator(this);
+        }
 
-    destroy() {
-        this._autoDDCToggle?.destroy();
-        super.destroy();
-    }
-}
+        destroy() {
+            this._autoDDCToggle?.destroy();
+            super.destroy();
+        }
+    },
 );
 
 export default class AutoDDCExtension extends Extension {

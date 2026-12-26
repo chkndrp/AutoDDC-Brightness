@@ -59,6 +59,7 @@ jobs:
             printf '\n## Installation\n\n```shell\n'
             printf 'gnome-extensions install autoddc-brightness-%s.zip\n' "$VERSION"
             printf '```\n'
+            printf '\n[![Donate](https://img.shields.io/badge/Donate-006400?logo=ko-fi&logoColor=white)](https://ko-fi.com/chkndrp) [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/AutoDDC-Brightness/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/AutoDDC-Brightness/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/autoddc-brightness?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/autoddc-brightness/files)\n'
           } > "$notes_file"
           
           echo "file=$notes_file" >> "$GITHUB_OUTPUT"

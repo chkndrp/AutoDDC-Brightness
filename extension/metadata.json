@@ -4,6 +4,7 @@
   "description": "A simple gnome extension to automatically adjust external monitor brightness via DDC/CI based on local sunrise and sunset times",
   "url": "https://github.com/chkndrp/AutoDDC-Brightness",
   "donations": {
+    "github": "chkndrp",
     "kofi": "chkndrp"
   },
   "shell-version": [

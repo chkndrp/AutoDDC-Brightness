@@ -36,7 +36,7 @@ jobs:
 
       - name: Install ESLint dependencies
         run: |
-          npm ci --prefix extension
+          npm install --prefix extension --no-audit --no-fund
 
       - name: Run ESLint
         working-directory: extension

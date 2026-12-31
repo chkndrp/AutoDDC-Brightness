@@ -107,6 +107,7 @@ trap 'rm -rf -- "$staging_dir"' EXIT
 
 log "Staging extension package ..."
 cp -a "$extension_dir/." "$staging_dir/"
+rm -f -- "$staging_dir/package.json" "$staging_dir/eslint.config.js"
 cp "$script_dir/LICENSE" "$script_dir/CHANGELOG.md" "$script_dir/README.md" "$staging_dir/"
 
 log "Compiling schema ..."

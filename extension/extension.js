@@ -90,7 +90,7 @@ export default class AutoDDCExtension extends Extension {
         
         this._ddcutilPath = GLib.find_program_in_path('ddcutil');
         if (!this._ddcutilPath)
-            console.error("[AutoDDC-Brightness] 'ddcutil' not found in PATH.");
+            console.error("[Auto DDC/CI Brightness] 'ddcutil' not found in PATH.");
 
         this._signals.push(this._settings.connect('changed', (_settings, key) => {
             const internalKeys = [
@@ -220,7 +220,7 @@ export default class AutoDDCExtension extends Extension {
             
             if (this._geoclueClient.location) this._updateSunsetTime();
         } catch (e) {
-            console.error(`[AutoDDC-Brightness] Geoclue Error: ${e.message}`);
+            console.error(`[Auto DDC/CI Brightness] Geoclue Error: ${e.message}`);
         }
     }
 
@@ -477,7 +477,7 @@ export default class AutoDDCExtension extends Extension {
                 );
             }
         } catch (e) {
-            console.error(`[AutoDDC-Brightness] API Error: ${e.message}`);
+            console.error(`[Auto DDC/CI Brightness] API Error: ${e.message}`);
         }
     }
 }

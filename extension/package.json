@@ -1,4 +1,5 @@
 {
+  "name": "gnome-auto-ddcci-brightness",
   "type": "module",
   "private": true,
   "scripts": {

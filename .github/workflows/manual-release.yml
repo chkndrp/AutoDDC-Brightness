@@ -18,11 +18,11 @@ jobs:
         id: metadata
         shell: bash
         run: |
-          version="$(jq -er '.["version-name"] | strings | select(length > 0)' metadata.json)"
+          version="$(jq -er '.["version-name"] | strings | select(length > 0)' extension/metadata.json)"
           
           if [[ ! "$version" =~ ^[-A-Za-z0-9._+]+$ ]]; 
             then
-              echo "Invalid version-name in metadata.json: $version" >&2
+              echo "Invalid version-name in extension/metadata.json: $version" >&2
               exit 1
           fi
           
@@ -57,9 +57,9 @@ jobs:
             printf '## Changelog\n'
             cat "$changelog_section"
             printf '\n## Installation\n\n```shell\n'
-            printf 'gnome-extensions install autoddc-brightness-%s.zip\n' "$VERSION"
+            printf 'gnome-extensions install gnome-auto-ddcci-brightness-%s.zip\n' "$VERSION"
             printf '```\n'
-            printf '\n[![Donate](https://img.shields.io/badge/Donate-006400?logo=ko-fi&logoColor=white)](https://ko-fi.com/chkndrp) [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/AutoDDC-Brightness/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/AutoDDC-Brightness/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/autoddc-brightness?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/autoddc-brightness/files)\n'
+            printf '\n[![Donate](https://img.shields.io/badge/Donate-006400?logo=ko-fi&logoColor=white)](https://ko-fi.com/chkndrp) [![GitHub Releases](https://img.shields.io/github/downloads/chkndrp/gnome-auto-ddcci-brightness/total?style=flat&logo=github&labelColor=black&color=black)](https://github.com/chkndrp/gnome-auto-ddcci-brightness/releases) [![SourceForge Downloads](https://img.shields.io/sourceforge/dt/gnome-auto-ddcci-brightness?style=flat&logo=sourceforge&labelColor=black&color=black)](https://sourceforge.net/projects/gnome-auto-ddcci-brightness/files)\n'
           } > "$notes_file"
           
           echo "file=$notes_file" >> "$GITHUB_OUTPUT"
@@ -71,7 +71,7 @@ jobs:
           NOTES_FILE: ${{ steps.notes.outputs.file }}
         shell: bash
         run: |
-          asset="build/autoddc-brightness-${VERSION}.zip"
+          asset="build/gnome-auto-ddcci-brightness-${VERSION}.zip"
           
           if [[ ! -f "$asset" ]]; 
             then

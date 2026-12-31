@@ -1,8 +1,8 @@
 {
-  "name": "AutoDDC Brightness",
+  "name": "Auto DDC/CI Brightness",
   "uuid": "autoddc@chkndrp.github.com",
   "description": "A simple gnome extension to automatically adjust external monitor brightness via DDC/CI based on local sunrise and sunset times",
-  "url": "https://github.com/chkndrp/AutoDDC-Brightness",
+  "url": "https://github.com/chkndrp/gnome-auto-ddcci-brightness",
   "donations": {
     "github": "chkndrp",
     "kofi": "chkndrp"

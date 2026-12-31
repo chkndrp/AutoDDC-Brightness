@@ -31,7 +31,7 @@ export default class AutoDDCPreferences extends ExtensionPreferences {
             title: _('Master Control'),
         });
         const masterToggle = new Adw.SwitchRow({
-            title: _('Enable AutoDDC Brightness'),
+            title: _('Enable Auto DDC/CI Brightness'),
         });
         const monitorGroup = new Adw.PreferencesGroup({ 
             title: _('Monitors'), 

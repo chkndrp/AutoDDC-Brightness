@@ -99,8 +99,8 @@ fi
 
 mkdir -p "$build_dir"
 
-package_file="$build_dir/autoddc-brightness-$version_name.zip"
-staging_dir=$(mktemp -d "$build_dir/.autoddc-brightness.XXXXXX")
+package_file="$build_dir/gnome-auto-ddcci-brightness-$version_name.zip"
+staging_dir=$(mktemp -d "$build_dir/.gnome-auto-ddcci-brightness.XXXXXX")
 archive_tmp="$staging_dir/package.zip"
 
 trap 'rm -rf -- "$staging_dir"' EXIT
